@@ -11,14 +11,19 @@ const reviewedTarget = Bun.YAML.parse(
 
 // After the crossover, the deployment adds the public contact door beside the
 // atlas homepage, with the owner as its alerts' recipient, and drops
-// conversation memory. Everything else must still be the reviewed crossover
+// conversation memory, and names an image model since OpenAI retired the
+// default. Everything else must still be the reviewed crossover
 // target.
 const {
   contact: activeContact,
   notifications: activeNotifications,
   ...activePlugins
 } = active["plugins"] as Record<string, unknown>;
-const { remove: activeRemove, ...activeRest } = active;
+const {
+  remove: activeRemove,
+  imageModel: activeImageModel,
+  ...activeRest
+} = active;
 const crossover: Record<string, unknown> = {
   ...activeRest,
   add: (active["add"] as string[]).filter((name) => name !== "contact"),
@@ -31,6 +36,7 @@ describe("active capability-bundle contract", () => {
     expect(active["add"]).toEqual(["obsidian-vault", "contact"]);
     // No conversation summaries, decisions or action items on this brain.
     expect(activeRemove).toEqual(["conversation-memory"]);
+    expect(activeImageModel).toBe("openai:gpt-image-2");
     // The plugin derives the intake origin, preview host and Inbox link from
     // the brain's own site, and refuses them as configuration: the web
     // container does not boot with them.
