@@ -3,6 +3,9 @@ anchor: person
 kind: professional
 domain: yeehaa.io
 
+# OpenAI retired the default image model (gpt-image-1.5).
+imageModel: openai:gpt-image-2
+
 # Canonical capability bundles replace the legacy model/preset selection.
 bundles:
   - core
