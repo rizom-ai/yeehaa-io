@@ -5,7 +5,7 @@
     "": {
       "name": "yeehaa-io",
       "dependencies": {
-        "@rizom/brain": "0.2.0-alpha.846",
+        "@rizom/brain": "0.2.0-alpha.881",
         "@rizom/site": "0.2.0-alpha.235",
         "react": "^19.2.7",
         "react-dom": "^19.2.7",
@@ -75,6 +75,8 @@
 
     "@libsql/win32-x64-msvc": ["@libsql/win32-x64-msvc@0.5.29", "", { "os": "win32", "cpu": "x64" }, "sha512-4/0CvEdhi6+KjMxMaVbFM2n2Z44escBRoEYpR+gZg64DdetzGnYm8mcNLcoySaDJZNaBd6wz5DNdgRmcI4hXcg=="],
 
+    "@matrix-org/matrix-sdk-crypto-wasm": ["@matrix-org/matrix-sdk-crypto-wasm@18.9.2", "", {}, "sha512-GHeuSeb5Fj6Wg2+NE/WoLJJs9U3nOzttO+2sj7lOaS5gNBpGIksc48N/Q/kK/Z+Lxh7YMhopB7M8b6HyASXnGQ=="],
+
     "@modelcontextprotocol/client": ["@modelcontextprotocol/client@2.3.1", "", { "dependencies": { "@modelcontextprotocol/core": "2.3.1", "cross-spawn": "^7.0.5", "eventsource": "^3.0.2", "eventsource-parser": "^3.0.8", "jose": "^6.1.3", "pkce-challenge": "^5.0.0", "zod": "^4.2.0" } }, "sha512-mIGZXpHsjnZ6lD+gD/WCMpR5k8yVQQ8nNFH1N0Srf7AvnwTUMYD6pvTY8ng2+He5FfV7YMZLmrjL7cLa/cc3dQ=="],
 
     "@modelcontextprotocol/core": ["@modelcontextprotocol/core@2.3.1", "", { "dependencies": { "zod": "^4.2.0" } }, "sha512-laVmIhPGpWi7rG9q+0UigblRN0Hws/Yjlb6qLFtVqryXVLkc4h+yN8z731POD2LnAGQlFe7/tXhUm7Bi0YB91g=="],
@@ -83,7 +85,7 @@
 
     "@neon-rs/load": ["@neon-rs/load@0.0.4", "", {}, "sha512-kTPhdZyTQxB+2wpiRcFWrDcejc4JI6tkPuS7UZCG4l6Zvc5kU/gGQ/ozvHTh1XR5tS+UlfAfGuPajjzQjCiHCw=="],
 
-    "@rizom/brain": ["@rizom/brain@0.2.0-alpha.846", "", { "dependencies": { "@clack/prompts": "^1.5.1", "@modelcontextprotocol/client": "^2.3.1", "@modelcontextprotocol/server": "^2.3.1", "@tailwindcss/postcss": "^4.3.1", "@tailwindcss/typography": "^0.5.20", "@types/react": "^19.2.17", "postcss": "^8.5.29", "react": "^19.2.7", "react-dom": "^19.2.7", "tailwindcss": "^4.3.1", "yaml": "^2.9.0", "zod": "^4.2.0" }, "optionalDependencies": { "@bitwarden/sdk-napi": "^1.0.0", "@libsql/client": "^0.17.4", "@tailwindcss/oxide": "^4.1.4", "lightningcss": "^1.29.2", "react-devtools-core": "^7.0.1" }, "bin": { "brain": "dist/brain.js" } }, "sha512-sqDi2GSqzn9lPzCEcVuLOsJmNfkrw8l+Fjjd+D4q0IQiERS2hMy29TdnD6kkLaEga2HeCSPZjZHVNCytfk5ONw=="],
+    "@rizom/brain": ["@rizom/brain@0.2.0-alpha.881", "", { "dependencies": { "@clack/prompts": "^1.5.1", "@matrix-org/matrix-sdk-crypto-wasm": "^18.9.2", "@modelcontextprotocol/client": "^2.3.1", "@modelcontextprotocol/server": "^2.3.1", "@tailwindcss/postcss": "^4.3.1", "@tailwindcss/typography": "^0.5.20", "@types/react": "^19.2.17", "postcss": "^8.5.29", "react": "^19.2.7", "react-dom": "^19.2.7", "tailwindcss": "^4.3.1", "yaml": "^2.9.0", "zod": "^4.2.0" }, "optionalDependencies": { "@bitwarden/sdk-napi": "^1.0.0", "@libsql/client": "^0.17.4", "@tailwindcss/oxide": "^4.1.4", "lightningcss": "^1.29.2", "react-devtools-core": "^7.0.1" }, "bin": { "brain": "dist/brain.js" } }, "sha512-6BGJFcTrWnbdm0F3aHao/1TbqfdilEs9v0VAKQEbOWrnlvOYWZg2+HO9O59/qglzquuE+OHwMQKFrsOlhqKb3w=="],
 
     "@rizom/site": ["@rizom/site@0.2.0-alpha.235", "", { "dependencies": { "zod": "^4.2.0" }, "peerDependencies": { "react": "^19.2.7", "react-dom": "^19.2.7" } }, "sha512-cPqNv/FtiJaevsMPccpY8G3dFkQwjsLaP2pWCk1u9sDELIT1PxUMr1xdr+9+L98FgKByz+xCbOqfbemcLXcsFg=="],
 
