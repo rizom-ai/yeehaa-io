@@ -12,11 +12,12 @@ const reviewedTarget = Bun.YAML.parse(
 // After the crossover, the deployment adds the public contact door beside the
 // atlas homepage, with the owner as its alerts' recipient, and drops
 // conversation memory, and names an image model since OpenAI retired the
-// default. Everything else must still be the reviewed crossover
-// target.
+// default, and watches Hacker News for threads about its domains.
+// Everything else must still be the reviewed crossover target.
 const {
   contact: activeContact,
   notifications: activeNotifications,
+  "hacker-news": activeHackerNews,
   ...activePlugins
 } = active["plugins"] as Record<string, unknown>;
 const {
@@ -26,14 +27,25 @@ const {
 } = active;
 const crossover: Record<string, unknown> = {
   ...activeRest,
-  add: (active["add"] as string[]).filter((name) => name !== "contact"),
+  add: (active["add"] as string[]).filter(
+    (name) => !["contact", "discussions", "hacker-news"].includes(name),
+  ),
   plugins: activePlugins,
 };
 
 describe("active capability-bundle contract", () => {
   it("matches the reviewed professional migration target, plus the contact door", () => {
     expect(crossover).toEqual(reviewedTarget);
-    expect(active["add"]).toEqual(["obsidian-vault", "contact"]);
+    expect(active["add"]).toEqual([
+      "obsidian-vault",
+      "contact",
+      "discussions",
+      "hacker-news",
+    ]);
+    // The brain's own domain is watched without being listed.
+    expect(activeHackerNews).toEqual({
+      domains: ["paperstage.tech", "rizom.ai"],
+    });
     // No conversation summaries, decisions or action items on this brain.
     expect(activeRemove).toEqual(["conversation-memory"]);
     expect(activeImageModel).toBe("openai:gpt-image-2");
