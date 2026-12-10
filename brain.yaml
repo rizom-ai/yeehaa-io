@@ -21,6 +21,7 @@ add:
   - contact
   - discussions
   - hacker-news
+  - opportunity
 # No conversation summaries, decisions or action items on this brain.
 remove:
   - conversation-memory
@@ -37,6 +38,9 @@ anchors:
 
 # Plugin config
 plugins:
+  # My own opportunity pipeline: one restricted record per opportunity.
+  opportunity:
+    defaultApplicant: personal
   # Hacker News threads about my own domain and these in the Inbox.
   hacker-news:
     domains: [paperstage.tech, rizom.ai]

@@ -13,11 +13,13 @@ const reviewedTarget = Bun.YAML.parse(
 // atlas homepage, with the owner as its alerts' recipient, and drops
 // conversation memory, and names an image model since OpenAI retired the
 // default, and watches Hacker News for threads about its domains.
+// It also keeps its own opportunity pipeline, applicant "personal".
 // Everything else must still be the reviewed crossover target.
 const {
   contact: activeContact,
   notifications: activeNotifications,
   "hacker-news": activeHackerNews,
+  opportunity: activeOpportunity,
   ...activePlugins
 } = active["plugins"] as Record<string, unknown>;
 const {
@@ -28,7 +30,8 @@ const {
 const crossover: Record<string, unknown> = {
   ...activeRest,
   add: (active["add"] as string[]).filter(
-    (name) => !["contact", "discussions", "hacker-news"].includes(name),
+    (name) =>
+      !["contact", "discussions", "hacker-news", "opportunity"].includes(name),
   ),
   plugins: activePlugins,
 };
@@ -41,7 +44,9 @@ describe("active capability-bundle contract", () => {
       "contact",
       "discussions",
       "hacker-news",
+      "opportunity",
     ]);
+    expect(activeOpportunity).toEqual({ defaultApplicant: "personal" });
     // The brain's own domain is watched without being listed.
     expect(activeHackerNews).toEqual({
       domains: ["paperstage.tech", "rizom.ai"],
