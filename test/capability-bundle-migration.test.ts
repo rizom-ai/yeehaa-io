@@ -13,15 +13,25 @@ const reviewedTarget = Bun.YAML.parse(
 // atlas homepage, with the owner as its alerts' recipient, and drops
 // conversation memory, and names an image model since OpenAI retired the
 // default, and watches Hacker News for threads about its domains.
-// It also keeps its own opportunity pipeline, applicant "personal".
+// It also keeps its own opportunity pipeline, applicant "personal", and runs
+// email triage on the owner's mailbox.
 // Everything else must still be the reviewed crossover target.
 const {
   contact: activeContact,
   notifications: activeNotifications,
   "hacker-news": activeHackerNews,
   opportunity: activeOpportunity,
-  ...activePlugins
+  email: activeEmailWithInbound,
+  ...activePluginsBesideEmail
 } = active["plugins"] as Record<string, unknown>;
+const { imap: activeImap, ...activeEmail } = activeEmailWithInbound as Record<
+  string,
+  unknown
+>;
+const activePlugins: Record<string, unknown> = {
+  ...activePluginsBesideEmail,
+  email: activeEmail,
+};
 const {
   remove: activeRemove,
   imageModel: activeImageModel,
@@ -31,7 +41,13 @@ const crossover: Record<string, unknown> = {
   ...activeRest,
   add: (active["add"] as string[]).filter(
     (name) =>
-      !["contact", "discussions", "hacker-news", "opportunity"].includes(name),
+      ![
+        "contact",
+        "discussions",
+        "hacker-news",
+        "opportunity",
+        "email-workflows",
+      ].includes(name),
   ),
   plugins: activePlugins,
 };
@@ -45,8 +61,18 @@ describe("active capability-bundle contract", () => {
       "discussions",
       "hacker-news",
       "opportunity",
+      "email-workflows",
     ]);
     expect(activeOpportunity).toEqual({ defaultApplicant: "personal" });
+    // Triage reads the owner's mailbox with credentials from the env; the
+    // default IDLE mode takes mail as it arrives.
+    expect(activeImap).toEqual({
+      host: "imap.migadu.com",
+      port: 993,
+      user: "${IMAP_USER}",
+      password: "${IMAP_PASSWORD}",
+      mailbox: "INBOX",
+    });
     // The brain's own domain is watched without being listed.
     expect(activeHackerNews).toEqual({
       domains: ["paperstage.tech", "rizom.ai"],
