@@ -42,6 +42,11 @@ plugins:
   # My own opportunity pipeline: one restricted record per opportunity.
   opportunity:
     defaultApplicant: personal
+  # Automated mail from these senders is filed without AI and kept out of
+  # the Inbox (npm sends one notice per published package).
+  email-workflows:
+    automatedSenders:
+      - npmjs.com
   # Hacker News threads about my own domain and these in the Inbox.
   hacker-news:
     domains: [paperstage.tech, rizom.ai]
