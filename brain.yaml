@@ -22,6 +22,7 @@ add:
   - discussions
   - hacker-news
   - opportunity
+  - email-workflows
 # No conversation summaries, decisions or action items on this brain.
 remove:
   - conversation-memory
@@ -91,6 +92,14 @@ plugins:
   email:
     apiKey: ${SETUP_EMAIL_API_KEY}
     from: ${SETUP_EMAIL_FROM}
+    # Email triage on the owner's mailbox: new mail only, classified into
+    # restricted mail items in the Studio Inbox. Never replies or sends.
+    imap:
+      host: imap.migadu.com
+      port: 993
+      user: ${IMAP_USER}
+      password: ${IMAP_PASSWORD}
+      mailbox: INBOX
   directory-sync:
     seedContentPath: ./seed-content
     git:
