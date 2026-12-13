@@ -21,6 +21,7 @@ const {
   notifications: activeNotifications,
   "hacker-news": activeHackerNews,
   opportunity: activeOpportunity,
+  "email-workflows": activeEmailWorkflows,
   email: activeEmailWithInbound,
   ...activePluginsBesideEmail
 } = active["plugins"] as Record<string, unknown>;
@@ -64,6 +65,9 @@ describe("active capability-bundle contract", () => {
       "email-workflows",
     ]);
     expect(activeOpportunity).toEqual({ defaultApplicant: "personal" });
+    // npm publish notices are filed as automated mail: no AI call, not in
+    // the Inbox.
+    expect(activeEmailWorkflows).toEqual({ automatedSenders: ["npmjs.com"] });
     // Triage reads the owner's mailbox with credentials from the env; the
     // default IDLE mode takes mail as it arrives.
     expect(activeImap).toEqual({
