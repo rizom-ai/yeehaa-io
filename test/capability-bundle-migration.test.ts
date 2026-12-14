@@ -77,10 +77,9 @@ describe("active capability-bundle contract", () => {
       password: "${IMAP_PASSWORD}",
       mailbox: "INBOX",
     });
-    // The brain's own domain is watched without being listed.
-    expect(activeHackerNews).toEqual({
-      domains: ["paperstage.tech", "rizom.ai"],
-    });
+    // Only the brain's own domain is watched, which needs no config;
+    // paperstage.tech and rizom.ai watch their own.
+    expect(activeHackerNews).toBeUndefined();
     // No conversation summaries, decisions or action items on this brain.
     expect(activeRemove).toEqual(["conversation-memory"]);
     expect(activeImageModel).toBe("openai:gpt-image-2");
