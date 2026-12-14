@@ -20,7 +20,7 @@ add:
   - obsidian-vault
   - contact
   - discussions
-  - hacker-news
+  - hacker-news  # threads linking to yeehaa.io; paperstage.tech and rizom.ai watch their own
   - opportunity
   - email-workflows
 # No conversation summaries, decisions or action items on this brain.
@@ -47,9 +47,6 @@ plugins:
   email-workflows:
     automatedSenders:
       - npmjs.com
-  # Hacker News threads about my own domain and these in the Inbox.
-  hacker-news:
-    domains: [paperstage.tech, rizom.ai]
   atproto:
     identifier: did:plc:dtxrise7xa4kat6mh4zd4lqe
     accountDid: did:plc:dtxrise7xa4kat6mh4zd4lqe
