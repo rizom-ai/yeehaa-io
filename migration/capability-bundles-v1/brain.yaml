@@ -62,8 +62,12 @@ plugins:
         publicKey: ${DISCORD_PUBLIC_KEY}
         applicationId: ${DISCORD_APPLICATION_ID}
   social-media:
-    linkedin:
-      accessToken: ${LINKEDIN_ACCESS_TOKEN}
+    platforms:
+      linkedin:
+        accessToken: ${LINKEDIN_ACCESS_TOKEN}
+      bluesky:
+        identifier: did:plc:dtxrise7xa4kat6mh4zd4lqe
+        appPassword: ${ATPROTO_APP_PASSWORD}
   newsletter:
     provider:
       type: buttondown
