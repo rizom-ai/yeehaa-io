@@ -3,6 +3,8 @@ import { chmod, mkdir, mkdtemp, readFile, rm, stat, writeFile } from "node:fs/pr
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { exportVarlockEnv } from "../deploy/scripts/export-varlock-env";
+import { prepareDeployHost } from "../deploy/scripts/helpers";
+import { createHash } from "node:crypto";
 
 // The scripts Deploy and the binary asset conversion share to reach the host.
 const scripts = new URL("../deploy/scripts/", import.meta.url).pathname;
@@ -129,71 +131,45 @@ describe("trusting the host", () => {
 });
 
 describe("resolving the server", () => {
-  // A stand-in for the Hetzner API that records every request.
-  async function hetzner(servers: unknown[]) {
-    const requests: string[] = [];
-    const server = Bun.serve({
-      port: 0,
-      hostname: "127.0.0.1",
-      fetch(request) {
-        requests.push(`${request.method} ${new URL(request.url).pathname}`);
-        if (request.method === "GET") return Response.json({ servers });
-        return Response.json({ server: { id: 2, status: "running", public_net: { ipv4: { ip: "198.51.100.2" } } } });
+  const key = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcH";
+  const fingerprint = "SHA256:" + createHash("sha256").update(Buffer.from(key.slice(12), "base64")).digest("base64").slice(0, 43);
+  const machine = { id: 1, labels: { brain: "example" }, status: "running", public_net: { ipv4: { ip: "203.0.113.7" } } };
+
+  async function resolve(servers: unknown[], requests: string[], expected = fingerprint) {
+    await mkdir(join(root, "deploy/hosts"), { recursive: true });
+    await writeFile(join(root, "deploy/ssh-host-key.sha256"), expected + "\n");
+    await writeFile(join(root, "deploy/hosts/example.json"), JSON.stringify({
+      key, instance: "example", project: "fixture", serverId: 1, method: "verified", approvedBy: "test", state: "active",
+    }));
+    return prepareDeployHost({
+      rootDir: root, directory: root, identityFile: join(root, "identity"), instanceName: "example", project: "fixture", token: "fixture",
+      fetchImpl: async (url, init) => {
+        requests.push(`${init.method ?? "GET"} ${new URL(url).pathname}`);
+        return Response.json({ servers });
       },
     });
-    return { requests, url: `http://127.0.0.1:${server.port}`, stop: () => server.stop(true) };
   }
 
-  async function provision(apiUrl: string, env: Record<string, string>) {
-    const output = join(root, "github-output");
-    await writeFile(output, "");
-    const result = await run(["bun", join(scripts, "provision-server.ts")], {
-      PATH: process.env["PATH"] ?? "",
-      HCLOUD_API_URL: apiUrl,
-      HCLOUD_TOKEN: "token",
-      INSTANCE_NAME: "yeehaa-io",
-      HCLOUD_SSH_KEY_NAME: "key",
-      HCLOUD_SERVER_TYPE: "cx33",
-      HCLOUD_LOCATION: "fsn1",
-      GITHUB_OUTPUT: output,
-      ...env,
-    });
-    return { ...result, output: await readFile(output, "utf8") };
-  }
-
-  it("in lookup mode, outputs the labeled server's address", async () => {
-    const api = await hetzner([{ id: 1, status: "running", public_net: { ipv4: { ip: "203.0.113.7" } } }]);
-    try {
-      const result = await provision(api.url, { LOOKUP_ONLY: "1" });
-      expect(result.code).toBe(0);
-      expect(result.output).toContain("server_ip=203.0.113.7");
-      expect(api.requests).toEqual(["GET /servers"]);
-    } finally {
-      api.stop();
-    }
+  it("requires the enrolled ID and the independent fingerprint", async () => {
+    const requests: string[] = [];
+    const host = await resolve([machine], requests);
+    expect(host.serverIp).toBe("203.0.113.7");
+    expect(requests).toEqual(["GET /v1/servers"]);
+    expect(await readFile(host.configPath, "utf8")).toContain("StrictHostKeyChecking yes");
+    expect(await readFile(join(root, "known_hosts"), "utf8")).toBe(`203.0.113.7 ${key}\n`);
   });
 
-  it("in lookup mode, never creates a server when none is labeled", async () => {
-    const api = await hetzner([]);
-    try {
-      const result = await provision(api.url, { LOOKUP_ONLY: "1" });
-      expect(result.code).not.toBe(0);
-      expect(result.stderr).toContain("refusing to create one in lookup mode");
-      expect(api.requests).toEqual(["GET /servers"]);
-    } finally {
-      api.stop();
-    }
+  it("rejects a fingerprint mismatch before network access", async () => {
+    const requests: string[] = [];
+    await expect(resolve([machine], requests, "other")).rejects.toThrow("fingerprint");
+    expect(requests).toEqual([]);
   });
 
-  it("for a deploy, still creates the server when none is labeled", async () => {
-    const api = await hetzner([]);
-    try {
-      const result = await provision(api.url, {});
-      expect(result.code).toBe(0);
-      expect(api.requests).toEqual(["GET /servers", "POST /servers"]);
-      expect(result.output).toContain("server_ip=198.51.100.2");
-    } finally {
-      api.stop();
+  it("cannot create or choose a replacement server", async () => {
+    for (const candidates of [[], [machine, machine], [{ ...machine, id: 2 }]]) {
+      const requests: string[] = [];
+      await expect(resolve(candidates, requests)).rejects.toThrow();
+      expect(requests).toEqual(["GET /v1/servers"]);
     }
   });
 });

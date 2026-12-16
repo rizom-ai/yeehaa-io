@@ -79,8 +79,16 @@ describe("deployment runtime storage", () => {
     const trustScript = await Bun.file(
       new URL("../deploy/scripts/trust-ssh-host.sh", import.meta.url),
     ).text();
-    expect(deployWorkflow).toContain("Verify SSH host identity");
-    expect(deployWorkflow).toContain('deploy/scripts/trust-ssh-host.sh "$SERVER_IP"');
+    expect(deployWorkflow).toContain("test -s deploy/ssh-host-key.sha256");
+    expect(deployWorkflow).toContain("bun deploy/scripts/verify-host.ts --refresh-firewall");
+    expect(deployWorkflow).not.toContain("provision-server.ts");
+    expect(deployWorkflow.indexOf("verify-host.ts")).toBeLessThan(deployWorkflow.indexOf("Update Cloudflare DNS"));
+    expect(deployConfig).toContain("ENV.fetch('BRAIN_SSH_CONFIG')");
+    const hook = await Bun.file(new URL("../.kamal/hooks/pre-deploy", import.meta.url)).text();
+    expect(hook).toContain('scp -F "${BRAIN_SSH_CONFIG:');
+    for (const command of deployWorkflow.matchAll(/\bssh [^\n]+/g)) {
+      expect(command[0]).toContain('ssh -F "$BRAIN_SSH_CONFIG"');
+    }
     expect(trustScript).toContain("deploy/ssh-host-key.sha256");
     expect(trustScript).toContain("StrictHostKeyChecking yes");
     for (const source of [deployWorkflow, trustScript]) {
@@ -98,7 +106,9 @@ describe("deployment runtime storage", () => {
     expect(backupSource).toContain("brains-predeploy-backup-v1");
     expect(backupSource).toContain("VACUUM INTO");
     expect(backupSource).toContain("content-untracked.tar");
-    const sshIndex = deployWorkflow.indexOf("- name: Wait for SSH access");
+    const sshIndex = deployWorkflow.indexOf("- name: Verify enrolled server");
+    expect(sshIndex).toBeGreaterThanOrEqual(0);
+    expect(backupSource).toContain("BRAIN_SSH_CONFIG");
     const backupIndex = deployWorkflow.indexOf(
       "bun deploy/scripts/create-predeploy-backup.ts",
     );

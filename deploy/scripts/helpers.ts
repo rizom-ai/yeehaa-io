@@ -1,3 +1,4 @@
+export { prepareDeployHost } from "@rizom/ops/deploy";
 export {
   readJsonResponse,
   parseEnvFile,
