@@ -1,6 +1,10 @@
 service: brain
 image: <%= ENV['IMAGE_REPOSITORY'] %>
 
+ssh:
+  config: ["<%= ENV.fetch('BRAIN_SSH_CONFIG') %>"]
+  forward_agent: false
+
 servers:
   web:
     hosts:
