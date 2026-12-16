@@ -28,7 +28,9 @@ const chrome =
   Bun.which("chromium");
 
 it.skipIf(!chrome)("indexes the atlas links and preserves the contact invitation", async () => {
-  await using view = new Bun.WebView({ backend: "chrome" });
+  await using view = new Bun.WebView({
+    backend: { type: "chrome", path: chrome! },
+  });
   const page = `<!doctype html><html data-theme="light"><head>
     <base href="https://example.org/">
     </head><body>
@@ -77,4 +79,4 @@ it.skipIf(!chrome)("indexes the atlas links and preserves the contact invitation
   expect(await query("dialog li[hidden] a", "pathname")).toBe("/projects/z");
   await view.click("dialog button");
   expect(await query("dialog", "open")).toBe(false);
-});
+}, 30_000); // Allow for a cold Chrome launch on a hosted CI runner.
