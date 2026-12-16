@@ -37,7 +37,7 @@ describe("deployment runtime storage", () => {
     expect(packageConfig["packageManager"]).toBe("bun@1.4.0");
     expect(packageConfig).toMatchObject({
       dependencies: {
-        "@rizom/brain": "0.2.0-alpha.1055",
+        "@rizom/brain": "0.2.0-alpha.1058",
         "@rizom/site": "0.2.0-alpha.261",
         react: "^19.2.7",
         "react-dom": "^19.2.7",
@@ -153,6 +153,12 @@ describe("deployment runtime storage", () => {
       /# @required @sensitive\nOPENAI_API_KEY=bitwarden\("17ee8ea6-6967-4b78-9087-b4420106cdd6"\)/,
     );
     expect(envSchema).not.toMatch(/^AI_(API|IMAGE)_KEY=/m);
+  });
+
+  it("supplies a persistent encryption key for Studio notifications via Bitwarden", async () => {
+    const schema = await Bun.file(new URL("../.env.schema", import.meta.url)).text();
+    expect(schema).toMatch(/# @required @sensitive\nBRAIN_ENCRYPTION_KEY=bitwarden\("[a-f0-9-]{36}"\)/);
+    expect(deployConfig).toMatch(/^  secret:\n(?:    - \w+\n)*    - BRAIN_ENCRYPTION_KEY$/m);
   });
 
   it("persists auth state outside disposable containers", () => {
