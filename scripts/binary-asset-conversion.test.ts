@@ -595,13 +595,15 @@ describe("the workflow", () => {
       "./scripts/extract-brain-config.rb",
       "bun deploy/scripts/export-varlock-env.ts /tmp/varlock-env.json",
       "bun deploy/scripts/write-ssh-key.ts /tmp/varlock-env.json",
-      "bun deploy/scripts/provision-server.ts",
-      'deploy/scripts/trust-ssh-host.sh "$SERVER_IP"',
+      "test -s deploy/ssh-host-key.sha256",
+      "bun deploy/scripts/verify-host.ts",
     ]) {
       expect(workflow).toContain(run);
       expect(deployWorkflow).toContain(run);
     }
-    expect(step("Resolve server")?.env).toEqual({ LOOKUP_ONLY: "1" });
+    expect(step("Verify enrolled server")?.env).toMatchObject({ HCLOUD_PROJECT: "${{ vars.HCLOUD_PROJECT }}" });
+    expect(workflow).not.toContain("provision-server.ts");
+    expect(workflow).not.toContain("--refresh-firewall");
     expect(workflow).not.toContain("StrictHostKeyChecking no");
     expect(workflow).not.toContain("UserKnownHostsFile /dev/null");
     expect(step("Convert binary assets")?.run).toContain('config.dig("ssh", "user")');

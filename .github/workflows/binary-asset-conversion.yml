@@ -53,6 +53,9 @@ jobs:
         with:
           bun-version: 1.4.0
 
+      - name: Install verified deployment tools
+        run: bun install --frozen-lockfile --ignore-scripts
+
       - name: Check inputs
         run: |
           bun -e 'import { parseInputs } from "./scripts/binary-asset-conversion.ts"; parseInputs({ handle: process.env.HANDLE, mode: process.env.MODE, confirm: process.env.CONFIRM });'
@@ -72,16 +75,15 @@ jobs:
       - name: Write Kamal SSH key
         run: bun deploy/scripts/write-ssh-key.ts /tmp/varlock-env.json
 
-      - name: Resolve server
+      - name: Verify enrolled server
         id: provision
         env:
-          LOOKUP_ONLY: "1"
-        run: bun deploy/scripts/provision-server.ts
-
-      - name: Verify SSH host identity
-        env:
-          SERVER_IP: ${{ steps.provision.outputs.server_ip }}
-        run: deploy/scripts/trust-ssh-host.sh "$SERVER_IP"
+          HCLOUD_PROJECT: ${{ vars.HCLOUD_PROJECT }}
+          KAMAL_DEPLOY_FILE: config/deploy.yml
+        run: |
+          test -s deploy/ssh-host-key.sha256
+          SSH_USER="$(ruby -e 'require "yaml"; config = YAML.load_file("config/deploy.yml") || {}; puts(config.dig("ssh", "user") || "root")')" \
+            bun deploy/scripts/verify-host.ts
 
       - name: Convert binary assets
         env:
