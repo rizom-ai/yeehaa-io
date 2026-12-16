@@ -74,7 +74,18 @@ header.sticky:has(+ main > [data-atlas]) { border-color: transparent; }
 }
 .text-logo:hover::before { transform: rotate(60deg); }
 .text-logo span { font: 600 1.85rem/1 var(--font-heading); letter-spacing: -.05em; }
-header.sticky nav:not(#mobile-menu) { gap: clamp(1.3rem, 2.4vw, 3.2rem); margin-left: 3vw; margin-right: auto; }
+header.sticky:not(.compact-header) nav:not(#mobile-menu) { gap: 1.5rem; margin-right: auto; }
+header.compact-header > div > div { --nav-gap: clamp(1.55rem, 2.4vw, 2.5rem); gap: var(--nav-gap); }
+header.compact-header nav.primary-links { display: flex; gap: var(--nav-gap); align-items: center; }
+@media (min-width: 48rem) {
+  header.compact-header > div > div { display: grid; grid-template-columns: 1fr auto 1fr; }
+  .compact-header .text-logo { justify-self: start; }
+  .compact-header .contact-link { justify-self: end; }
+}
+header.compact-header > div > div > div:empty,
+header.compact-header > div > div > div:has([data-theme-toggle]) { display: none; }
+.primary-links .nav-link, .compact-header .contact-link { white-space: nowrap; min-height: 2.7rem; }
+.primary-links .nav-link { display: inline-flex; align-items: center; cursor: pointer; }
 .nav-link {
   font-family: var(--font-body);
   font-size: .94rem;
@@ -94,7 +105,7 @@ header.sticky .contact-link {
   color: var(--color-text);
 }
 header.sticky .contact-link::after { content: "↗"; font-size: 1.2rem; color: var(--color-accent); }
-header.sticky [data-theme-toggle], #mobile-menu-button {
+header.sticky [data-theme-toggle], .atlas__legend [data-theme-toggle], #mobile-menu-button {
   background: transparent;
   color: var(--color-text-muted);
   border: 0;
@@ -103,22 +114,25 @@ header.sticky [data-theme-toggle], #mobile-menu-button {
 header.sticky :is(.contact-link, button):hover { color: var(--color-accent); }
 #mobile-menu { max-height: calc(100dvh - var(--bar)); overflow-y: auto; }
 #mobile-menu.max-h-0 { max-height: 0; visibility: hidden; }
+@media (scripting: none) {
+  #mobile-menu-button, header.sticky [data-theme-toggle] { display: none; }
+  header.sticky:not(.compact-header) > div > div { height: auto; min-height: var(--bar); flex-wrap: wrap; gap: .25rem; }
+  header.sticky nav:not(#mobile-menu) { display: flex; flex-wrap: wrap; gap: .25rem 1rem; }
+}
 
-/* One continuous surface. Only the title, the composer and the controls
+/* One continuous surface. Only the opening and the controls
    intercept the pointer; the work can be explored all the way across. */
 [data-atlas].atlas {
-  --dock: clamp(1.75rem, 4.5svh, 4rem);
-  --chat-width: min(35vw, 35rem);
-  --column: min(40vw, 35rem);
-  --ask-column-clear: var(--bar);
+  --dock: clamp(1rem, 2.6svh, 2rem);
+  --map-clearance: calc(var(--dock) + 3.5rem);
   display: block;
-  min-height: max(40rem, 100svh - var(--bar));
+  min-height: max(32rem, 100svh - var(--bar));
   border: 0;
 }
 .atlas .atlas__talk {
   position: static;
   width: auto;
-  padding: clamp(2rem, 5svh, 5rem) var(--edge) 13rem;
+  padding: clamp(2rem, 5svh, 5rem) var(--edge) var(--map-clearance);
   margin: 0;
   background: none;
   max-height: none;
@@ -166,7 +180,7 @@ header.sticky :is(.contact-link, button):hover { color: var(--color-accent); }
 /* No rectangle around the map. Keep percentages on the builder's field so
    keyboard previews, nearest-touch targeting, chat leads and zoom still work. */
 .atlas > .atlas__map { position: absolute; inset: 0; height: auto; }
-.atlas > .atlas__map > .atlas__field { inset: 1% 3% 8.5rem; }
+.atlas > .atlas__map > .atlas__field { inset: 1% 3% var(--map-clearance); }
 .relief {
   position: absolute;
   inset: -20%;
@@ -177,7 +191,7 @@ header.sticky :is(.contact-link, button):hover { color: var(--color-accent); }
 }
 [data-theme="dark"] .relief { filter: none; }
 @media (min-width: 60.01rem) {
-  .atlas:not([data-reading]) .relief {
+  .atlas .relief {
     mask-image: linear-gradient(transparent 14%, #000 25%, #000 83%, transparent 95%),
       radial-gradient(ellipse 36% 48% at 16% 19%, transparent 61%, #000 93%);
     mask-composite: intersect;
@@ -241,17 +255,19 @@ header.sticky :is(.contact-link, button):hover { color: var(--color-accent); }
 .atlas > .atlas__map .atlas__legend {
   z-index: 2;
   left: var(--edge); right: var(--edge); bottom: var(--dock);
-  gap: clamp(.9rem, 1.65vw, 2.2rem);
-  height: 3.75rem;
+  gap: clamp(.8rem, 1.5vw, 1.5rem);
+  height: 2.75rem;
   padding: 0;
   background: none;
   backdrop-filter: none;
   border-radius: 0;
   color: var(--color-text-muted);
-  font-size: .92rem;
+  font-size: .81rem;
   pointer-events: none;
 }
-.atlas .atlas__legend .atlas__caption { display: none; }
+.atlas .atlas__legend .atlas__caption, .atlas .atlas__legend .key-toggle { display: none; }
+.atlas .atlas__legend .map-keys { gap: 1rem; }
+.atlas .map-keys button { gap: .4rem; }
 .atlas .atlas__legend :is(button,a) {
   display: inline-flex;
   align-items: center;
@@ -266,29 +282,44 @@ header.sticky :is(.contact-link, button):hover { color: var(--color-accent); }
 .atlas .atlas__legend [aria-pressed="true"] i { box-shadow: 0 0 0 3px var(--color-bg), 0 0 0 4px var(--ink); }
 .atlas .atlas__legend :is(button,a):hover { color: var(--color-accent); }
 .atlas .atlas__legend button[aria-pressed="true"] { text-decoration: underline; text-underline-offset: .4em; color: var(--ink); }
-.atlas .atlas__legend i { width: .5rem; height: .5rem; }
-.browse-work {
-  font-size: .98rem;
-  color: var(--color-text);
-  font-weight: 500;
-  margin-left: auto;
+.atlas .atlas__legend i { width: .44rem; height: .44rem; }
+.atlas__legend :is(.atlas-motion,.browse-work) { margin-left: auto; }
+.atlas__legend [data-theme-toggle] { padding: 0; }
+.atlas__legend:not(:has(.atlas-motion)) [data-theme-toggle] { margin-left: auto; }
+.atlas__legend [data-theme-toggle] svg { width: 1.1rem; height: 1.1rem; }
+.to-questions, .atlas-motion, .atlas__legend [data-theme-toggle] {
+  justify-content: center;
+  width: 2rem; height: 2.75rem;
+  font-size: 1.22rem;
 }
-.browse-work small { font: 400 .75rem var(--font-mono); color: var(--color-text-light); }
-.browse-work::before { content: ""; width: 1rem; height: 1px; background: currentColor; box-shadow: 0 -5px, 0 5px; margin-right: .2rem; }
-.to-questions { justify-content: center; width: 2.75rem; border: 1px solid var(--color-border); border-radius: 50%; font-size: 1.4rem; }
+.atlas-motion { color: var(--color-text-muted); }
+.atlas-motion::before {
+  content: "";
+  width: .5rem; height: .7rem;
+  border-inline: 2px solid;
+}
+.atlas-motion[data-paused]::before {
+  border: 0;
+  margin-left: .15rem;
+  background: currentColor;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
 
-/* The conversation has one host. It docks below the field until engaged. */
-.atlas:not(.atlas--bare, [data-reading]) .atlas__ask:not([data-ask-sheet]) {
+/* One slim writing line shares the lower edge with the map controls. */
+.atlas:not(.atlas--bare) .atlas__ask:not([data-ask-sheet]) {
   position: absolute;
-  z-index: 3;
-  width: var(--chat-width);
-  left: calc(50% - var(--chat-width) / 2);
   bottom: var(--dock);
+  left: max(50% - 14rem, var(--edge) + 19rem);
+  right: max(50% - 14rem, var(--edge) + 12rem);
+  max-width: none;
   margin: 0;
 }
+.atlas:not(.atlas--bare, [data-reading]) .atlas__ask:not([data-ask-sheet]) .brain-box-bottom { margin: 0; padding: 0; }
+.atlas:not([data-reading]) .atlas__ask:not([data-ask-sheet], :focus-within) textarea { max-height: 2.5rem; }
 .atlas .atlas__composer, .atlas .atlas__ask .prompt-row {
-  padding: .49rem .49rem .49rem 1.25rem;
-  gap: .9rem;
+  padding: .18rem .25rem .18rem 1rem;
+  gap: .15rem;
+  align-items: flex-end;
   background: var(--color-bg-subtle);
   border-radius: 2rem;
   box-shadow: 0 4px 28px #0001;
@@ -296,52 +327,171 @@ header.sticky :is(.contact-link, button):hover { color: var(--color-accent); }
 }
 .atlas .atlas__ask :is(.atlas__composer,.prompt-row):hover { border-color: var(--color-text-light); }
 .atlas .atlas__ask textarea::placeholder { color: var(--color-text-muted); }
-.atlas .atlas__ask :is(.atlas__composer,.prompt-row) textarea { font: 400 1rem/1.5 var(--font-body); }
+.atlas .atlas__ask :is(.atlas__composer,.prompt-row) textarea {
+  font: 400 1rem/1.4 var(--font-body);
+  padding-block: .5rem;
+  min-height: 2.5rem;
+}
+.atlas .atlas__ask :is(.atlas__send,.send) {
+  width: 2.25rem; height: 2.25rem;
+  margin: .125rem .06rem;
+  font-size: 1.07rem;
+}
 .atlas .atlas__ask :is(.atlas__send,.send):enabled { color: #161411; background: var(--ember); }
 .atlas .atlas__ask :is(.atlas__send,.send):enabled:hover { background: #ff926c; }
-.back-to-map { display: none; color: var(--color-accent); cursor: pointer; font-weight: 500; }
+.atlas__ask .write-note {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.5rem; height: 2.5rem;
+  color: var(--color-text-muted);
+  text-decoration: none;
+}
+.write-note svg { width: 1.18rem; fill: none; stroke: currentColor; stroke-width: 1.65; }
+.write-note span { position: absolute; clip-path: inset(50%); white-space: nowrap; }
+.atlas__ask .write-note:hover { color: var(--color-accent); }
+.atlas .atlas__ask .prompt-row:has(textarea:not(:placeholder-shown)) .send {
+  display: flex;
+  align-items: center;
+  gap: .35rem;
+  width: auto;
+  padding-inline: .8rem;
+  border-radius: 2rem;
+}
+.prompt-row:has(textarea:not(:placeholder-shown)) .write-note + .send::before { content: "Ask AI"; font-size: .84rem; font-weight: 500; }
+.atlas:not(.atlas--bare, [data-reading]) .atlas__ask:not([data-ask-sheet]) :is(.brain-box-header-actions, .brain-box-scroll, .brain-box-latest, .brain-box-resume) { display: none; }
+.atlas__ask:has(> .private-note) > :is(.atlas__composer,.atlas__ask-status) { display: none; }
+:is(.write-note, .contact-link)[aria-busy] { color: var(--color-accent); cursor: progress; }
+.atlas__ask:has(> .private-note) .brain-guest-box { flex: none; }
+.atlas__ask:has(> .private-note) .brain-guest-box > :not(.brain-box-sheet-head) { display: none; }
+.private-note { padding-bottom: 1.5rem; }
+.private-note > button, .private-note a { color: var(--color-accent); font-size: .92rem; cursor: pointer; }
+.private-note h2 { margin: 1.25rem 0 .7rem; font: 500 2rem/1.1 var(--font-heading); letter-spacing: -.03em; }
+.private-note p { color: var(--color-text-muted); font-size: .94rem; }
+.private-note .form__step { display: grid; gap: .9rem; min-width: 0; margin-block: 1.25rem; }
+.private-note .form__field { display: grid; gap: .3rem; min-width: 0; font-size: .9rem; }
+.private-note .form__optional { color: var(--color-text-light); }
+.private-note .form__trap { position: absolute; left: -10000px; }
+.private-note :is(input,textarea) {
+  min-width: 0;
+  width: 100%;
+  font: 400 1rem/1.5 var(--font-body);
+  padding: .65rem .85rem;
+  background: var(--color-bg-subtle);
+  border: 1px solid var(--color-border);
+  border-radius: .75rem;
+}
+.private-note textarea { resize: vertical; height: 7.5rem; }
+.private-note button[type="submit"] {
+  cursor: pointer;
+  padding: .65rem 1.3rem;
+  border-radius: 2rem;
+  background: var(--ember);
+  color: #161411;
+  font-weight: 500;
+}
+/* The transcript scrolls independently; the input stays under the hand. */
 @media (min-width: 48rem) {
-  .atlas:not(.atlas--bare, [data-reading]) .atlas__ask :is(.brain-box-header-actions, .brain-box-scroll, .brain-box-hint, .brain-box-latest) { display: none; }
-  .atlas[data-reading] .atlas__talk {
-    position: absolute;
-    z-index: 3;
-    inset: 0 auto 0 0;
-    width: var(--column);
-    max-height: none;
-    padding: 1.75rem 2rem 2rem var(--edge);
-    justify-content: start;
+  .atlas[data-reading] .atlas__ask {
+    --available: calc(100dvh - var(--bar) - var(--dock) - 1rem);
+    z-index: 5;
+    max-height: var(--available);
     background: var(--color-bg);
-    overflow: auto;
-    pointer-events: auto;
+    border-radius: 1.4rem;
+    box-shadow: 0 0 0 1px var(--color-border), 0 1rem 4rem #0004;
   }
-  .atlas[data-reading] .back-to-map { display: block; align-self: start; padding-block: .6rem; }
-  .atlas[data-reading] .atlas__talk > :is(h1,.atlas__prose,.latest-work) { display: none; }
-  .atlas[data-reading] .atlas__ask { max-width: 100%; }
-  .atlas[data-reading] > .atlas__map { left: var(--column); }
-  .atlas[data-reading] .atlas__field { bottom: 6rem; }
+  .ask-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: .45rem .55rem .25rem 1.25rem;
+    color: var(--color-accent);
+    font: 500 .8rem/1.3 var(--font-mono);
+  }
+  .ask-head button {
+    width: 2.4rem; height: 2.4rem;
+    color: var(--color-text-muted);
+    font: 400 1.45rem/1 var(--font-body);
+    cursor: pointer;
+  }
+  .ask-head button:hover { color: var(--color-accent); }
+  .atlas[data-reading] .brain-guest-box:not(.is-sheet) {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(var(--available) - 3.25rem);
+  }
+  .atlas[data-reading] .brain-guest-box:not(.is-sheet) > .brain-box-scroll {
+    min-height: 0;
+    max-height: min(48dvh, 30rem);
+    padding: .2rem 1.25rem .75rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: auto;
+  }
+  .atlas[data-reading] .brain-box-header-actions { margin: 0 1.25rem .5rem; }
+  .atlas[data-reading] .brain-box-bottom { flex: none; }
+  .atlas__ask:has(.private-note) .ask-head { display: none; }
+  .atlas[data-reading] .private-note {
+    max-height: var(--available);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 1.1rem 1.4rem 1.4rem;
+    scrollbar-width: auto;
+  }
+  .private-note h2 { margin: .7rem 0 .45rem; font-size: 1.65rem; }
+  .private-note p { font-size: .875rem; line-height: 1.45; }
+  .private-note .form__step { grid-template-columns: repeat(2,minmax(0,1fr)); gap: .75rem; margin-block: 1rem; }
+  .private-note .form__field--long { grid-column: 1 / -1; }
+  .private-note textarea { height: 6rem; }
 }
 
 /* The work index is a second entrance to the same archive. */
-html:has(.work-index[open]) { overflow: hidden; }
+html:has(.work-index[open], .note-sheet[open]) { overflow: hidden; }
 .work-index {
   width: min(42rem, 100%);
   max-width: 100%;
-  height: 100dvh; max-height: none;
-  margin: 0 0 0 auto;
-  padding: clamp(1.3rem, 3.5vw, 3.5rem);
+  height: min(44rem, 78dvh); max-height: none;
+  margin: auto;
+  --inset: clamp(1.3rem, 2.4vw, 2rem);
+  --search-gap: 1rem;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  scrollbar-color: var(--color-text-light) var(--color-bg-subtle);
+  scroll-padding-top: calc(var(--inset) + 2 * var(--search-gap) + 11rem);
   background: var(--color-bg-subtle);
   color: var(--color-text);
-  border-left: 1px solid var(--color-rule);
+  border: 1px solid var(--color-border);
+  border-radius: 1.15rem;
+  box-shadow: 0 1.5rem 5rem #0004;
 }
-.work-index[open] { display: flex; flex-direction: column; }
+/* One native scroll area from edge to edge, including the space around the results. */
+.work-controls {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  padding: var(--inset) var(--inset) 1rem;
+  background: inherit;
+}
 .work-index::backdrop { background: #07080899; }
 .work-head { display: flex; justify-content: space-between; align-items: center; }
-.work-head h2 { font: 500 2.5rem/1.15 var(--font-heading); letter-spacing: -.045em; }
+.work-head h2 { font: 500 2rem/1.15 var(--font-heading); letter-spacing: -.045em; }
 .work-head button { width: 2.6rem; height: 2.6rem; font-size: 1.8rem; cursor: pointer; }
-.work-index input { padding: .9rem 1rem; border: 1px solid var(--color-border); margin-block: 1.75rem; border-radius: .4rem; background: var(--color-bg); }
-.work-index [role="status"] { margin-bottom: 1rem; color: var(--color-text-light); font: 400 .82rem var(--font-mono); }
-.work-index ul { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
-.work-index a {
+.work-sections { display: flex; flex-wrap: wrap; gap: 0 1.4rem; margin-top: .55rem; }
+.work-sections:empty { display: none; }
+.work-sections a { padding-block: .4rem; font-size: .9rem; }
+.work-index input { padding: .9rem 1rem; border: 1px solid var(--color-border); margin-block: var(--search-gap); border-radius: .4rem; background: var(--color-bg); }
+.work-index [role="status"] { color: var(--color-text-light); font: 400 .82rem/1.25 var(--font-mono); }
+.work-index ul { padding: 0 var(--inset) var(--inset); }
+@media (max-height: 32rem) {
+  .work-index { --inset: 1rem; --search-gap: .7rem; }
+  .work-head h2 { font-size: 1.65rem; }
+}
+.work-index li a {
   display: grid;
   grid-template-columns: auto 1fr auto;
   gap: 1rem;
@@ -386,7 +536,7 @@ main .prose a { text-underline-offset: .18em; }
 
 @media (max-width: 68rem) {
   header.sticky > div > div { gap: .75rem; }
-  header.sticky nav:not(#mobile-menu) { gap: 1rem; margin-left: 1.4rem; }
+  header.sticky:not(.compact-header) nav:not(#mobile-menu) { gap: 1rem; }
   .nav-link { font-size: .9rem; }
   .atlas .atlas__talk h1 { font-size: 4.85vw; }
   .atlas .atlas__prose { width: 32vw; }
@@ -394,21 +544,18 @@ main .prose a { text-underline-offset: .18em; }
   .atlas > .atlas__map .atlas__legend { font-size: .775rem; gap: .9rem; }
   .atlas .atlas__legend :is(a,button) { gap: .4rem; }
   .atlas .atlas__zone { max-width: 10rem; }
-  .atlas > .atlas__map > .atlas__field { inset: 10% 1% 8rem; }
+  .atlas > .atlas__map > .atlas__field { inset: 10% 1% var(--map-clearance); }
 }
 @media (max-width: 60rem) {
   :root { --bar: 4.5rem; }
   .text-logo span { font-size: 1.55rem; }
   .text-logo::before { width: 1.9rem; }
-  [data-atlas].atlas { --dock: 1.75rem; --chat-width: 54vw; --column: 47vw; }
+  [data-atlas].atlas { --dock: 1.25rem; }
   .atlas .atlas__talk { padding-top: 2.5rem; }
   .atlas .atlas__talk h1 { font-size: 3.2rem; }
   .atlas .atlas__prose { width: 23rem; }
   .latest-work { max-width: 80vw; }
-  .atlas > .atlas__map > .atlas__field { inset: 13rem 1% 10rem; }
-  .atlas > .atlas__map .atlas__legend { bottom: 6rem; }
-  .atlas[data-reading] .atlas__talk { padding-inline: 1.25rem; }
-  .atlas[data-reading] > .atlas__map > .atlas__field { inset: 2% 0 10rem; }
+  .atlas > .atlas__map > .atlas__field { inset: 13rem 1% var(--map-clearance); }
 }
 @media (max-width: 47.99rem) {
   :root { --edge: max(1.2rem, 5vw); --bar: 4rem; }
@@ -416,42 +563,187 @@ main .prose a { text-underline-offset: .18em; }
   header.sticky > div > div { height: 2.7rem; }
   #mobile-menu-button { padding: .35rem; width: 2.55rem; height: 2.55rem; }
   #mobile-menu-button svg { width: 1.25rem; height: 1.25rem; }
-  header.sticky .contact-link { margin-left: auto; font-size: .875rem; gap: .4rem; }
-  [data-atlas].atlas { --atlas-band: clamp(18rem, 42svh, 28rem); --chat-width: calc(100% - var(--edge) * 2); --dock: 1.3rem; min-height: max(42rem, 100svh - var(--bar)); }
+  header.compact-header > div > div { --nav-gap: clamp(.85rem, 4.5vw, 1.6rem); }
+  header.compact-header nav.primary-links { margin-inline: auto; }
+  header.sticky .contact-link { font-size: .9rem; gap: .38rem; }
+  header.sticky .contact-link::after { font-size: 1rem; }
+  [data-atlas].atlas { --atlas-band: clamp(18rem, 42svh, 28rem); --dock: max(.85rem, env(safe-area-inset-bottom)); min-height: max(36rem, 100svh - var(--bar)); }
   .atlas .atlas__talk { padding-block: 1.65rem 0; }
   .atlas .atlas__talk h1 { font-size: clamp(2rem, 9.4vw, 3.2rem); margin-bottom: 1rem; line-height: 1; }
   .atlas .atlas__prose { font-size: .95rem; line-height: 1.45; width: 24rem; }
-  .atlas__talk > .atlas__ask[data-ask-sheet] { position: fixed; }
-  .atlas .atlas__composer { padding: .35rem .35rem .35rem 1rem; }
-  .atlas > .atlas__map > .atlas__field { inset: 13rem 0 9rem; }
+  /* Own the full viewport from the first frame, even before the chat CSS
+     loads. The opening, legend and active map markers all stack at 2–4. */
+  .atlas__talk > .atlas__ask[data-ask-sheet], .note-sheet {
+    position: fixed;
+    z-index: 10;
+    inset: var(--note-top, var(--ask-viewport-top, 0px)) 0 auto;
+    height: var(--note-height, var(--ask-viewport-height, 100dvh));
+    flex-direction: column;
+    padding-inline: 16px;
+    background: var(--color-bg);
+  }
+  .atlas__talk > .atlas__ask[data-ask-sheet], .note-sheet[open] { display: flex; }
+  .note-sheet {
+    margin: 0;
+    border: 0;
+    padding-block: 0;
+    width: 100%; max-width: none; max-height: none;
+    color: var(--color-text);
+    font: 400 1rem/1.6 var(--font-body);
+  }
+  .note-sheet::backdrop { background: #07080880; }
+  .note-sheet .brain-box-close {
+    position: absolute;
+    z-index: 2;
+    top: 10px; right: 10px;
+    width: 36px; height: 36px;
+    border: 1px solid var(--color-border);
+    border-radius: 50%;
+    background: var(--color-bg);
+    font-size: 15px;
+  }
+  /* Keep the sheet's close button and Back to Ask on one opaque row. */
+  [data-ask-sheet]:has(> .private-note) .brain-guest-box { z-index: 2; }
+  :is([data-ask-sheet],.note-sheet) .private-note {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scroll-padding-block: 4rem 1rem;
+    padding: 0 .3rem max(1.5rem, env(safe-area-inset-bottom));
+  }
+  :is([data-ask-sheet],.note-sheet) .private-note > button {
+    position: sticky;
+    z-index: 1;
+    top: 0;
+    display: block;
+    width: 100%;
+    height: 3.5rem;
+    text-align: left;
+    background: var(--color-bg);
+    box-shadow: 0 0 0 .4rem var(--color-bg);
+  }
+  :is([data-ask-sheet],.note-sheet) .private-note h2 { margin-top: .4rem; }
+  [data-atlas].atlas:has([data-ask-ready]) { --dock: max(.65rem, env(safe-area-inset-bottom)); --map-clearance: calc(var(--dock) + 6rem); }
+  .atlas:has([data-ask-ready]) > .atlas__map .atlas__legend { bottom: calc(var(--dock) + 3rem); }
+  .atlas > .atlas__map > .atlas__field { inset: 13rem 0 var(--map-clearance); }
   .latest-work { max-width: 100%; margin-top: .85rem; }
   .latest-work a { font-size: .87rem; }
   .atlas .atlas__zone { font-size: .69rem; max-width: 8rem; line-height: 1.15; padding: 0; }
   .atlas .atlas__mark--latest > a::after { inset: .12rem; }
   .atlas .atlas__glyph, .atlas .atlas__legend i { width: .45rem; height: .45rem; }
   .atlas .atlas__tip b { font-size: .95rem; }
-  .atlas > .atlas__map .atlas__legend { font-size: .74rem; gap: .75rem; height: 2.75rem; bottom: 5.65rem; }
-  .atlas .atlas__legend :is(button,a) { gap: .32rem; }
-  .atlas .atlas__legend .to-questions, .browse-work small { display: none; }
-  .browse-work { font-size: .8rem; }
-  .browse-work::before { width: .8rem; box-shadow: 0 -4px, 0 4px; }
-  .work-index a { grid-template-columns: auto 1fr; gap: .3rem .8rem; }
+  .atlas > .atlas__map .atlas__legend { font-size: .84rem; gap: .7rem; }
+  .work-index { height: 100dvh; width: 100%; border: 0; border-radius: 0; }
+  .work-sections { justify-content: space-between; column-gap: .5rem; }
+  .work-sections a { font-size: .86rem; }
+  .work-index li a { grid-template-columns: auto 1fr; gap: .3rem .8rem; }
   .work-index small { grid-column: 2; }
   [data-atlas-faqs].faqs { padding-block: 3rem 4rem; }
   .faqs__index { display: block; }
   .faqs .faqs__index > h2 { margin-bottom: .7rem; }
   .faqs .faqs__index summary { padding-block: 1.1rem; }
 }
-@media (max-width: 22rem) {
-  .atlas > .atlas__map .atlas__legend { gap: .48rem; font-size: .69rem; }
-  .browse-work::before { display: none; }
+@media (max-width: 58rem) {
+  .atlas:not(.atlas--bare) .atlas__ask:not([data-ask-sheet]) {
+    left: max(50% - 13rem, var(--edge)); right: max(50% - 13rem, var(--edge));
+  }
+  .atlas .atlas__legend .to-questions { display: none; }
+  .atlas .atlas__legend .key-toggle { display: inline-flex; gap: .3rem; }
+  .key-toggle i:last-of-type { margin-right: .25rem; }
+  .atlas .key-toggle i.atlas__key--deck { transform: rotate(45deg); border-radius: 1px; }
+  .key-toggle[aria-expanded="true"], .key-toggle:has(+ .map-keys [aria-pressed="true"]) { color: var(--color-accent); }
+  .atlas__legend:has(button.atlas__key--post[aria-pressed="true"]) .key-toggle i:not(.atlas__key--post),
+  .atlas__legend:has(button.atlas__key--project[aria-pressed="true"]) .key-toggle i:not(.atlas__key--project),
+  .atlas__legend:has(button.atlas__key--deck[aria-pressed="true"]) .key-toggle i:not(.atlas__key--deck) { opacity: .25; }
+  .atlas .atlas__legend .map-keys {
+    position: absolute;
+    left: 0; bottom: 100%;
+    padding: .15rem .9rem;
+    background: var(--color-bg-subtle);
+    border: 1px solid var(--color-rule);
+    box-shadow: 0 .6rem 2rem #0002;
+    border-radius: .8rem;
+    pointer-events: auto;
+  }
+  .atlas .key-toggle[aria-expanded="false"] + .map-keys { display: none; }
+}
+@media (max-width: 22.49rem) {
+  header.compact-header > div > div { --nav-gap: .75rem; }
+  header .text-logo { gap: .4rem; }
+  header .text-logo span { font-size: 1.32rem; }
+  header .text-logo::before { width: 1.6rem; }
+  header.sticky :is(.contact-link, .nav-link) { font-size: .84rem; }
+  .work-sections a { font-size: .8rem; }
+}
+@media (max-width: 24rem) {
+  .atlas > .atlas__map .atlas__legend { gap: .48rem; }
+  .atlas .atlas__legend .map-keys { gap: .7rem; font-size: .78rem; }
+  .atlas-motion { width: 1.75rem; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  @keyframes develop { from { opacity: 0; transform: scale(1.05); } }
+  @keyframes develop { from { opacity: 0; } }
   .relief { animation: develop 1.05s cubic-bezier(.18,.65,.3,1); transition: opacity .25s; }
-  .work-index[open] { animation: reveal-index .24s ease-out; }
-  @keyframes reveal-index { from { transform: translateX(3rem); opacity: 0; } }
+  :root {
+    --arrive: 320ms cubic-bezier(.24,.58,.26,1);
+    --exit-time: 240ms;
+    --depart: var(--exit-time) cubic-bezier(.4,0,.7,1);
+  }
+  /* Leave dialog focus, light dismissal and Escape to the browser. Holding
+     display and overlay through the fade keeps exits in the top layer. */
+  :is(.work-index,.note-sheet), :is(.work-index,.note-sheet)::backdrop {
+    opacity: 0;
+    transition: opacity var(--depart), transform var(--depart),
+      display var(--exit-time) allow-discrete, overlay var(--exit-time) allow-discrete;
+  }
+  :is(.work-index,.note-sheet) { transform: translateY(var(--rise, 2rem)); }
+  :is(.work-index,.note-sheet)[open], :is(.work-index,.note-sheet)[open]::backdrop {
+    opacity: 1;
+    transform: none;
+    transition: opacity var(--arrive), transform var(--arrive);
+  }
+  @starting-style {
+    :is(.work-index,.note-sheet)[open] { opacity: 0; transform: translateY(var(--rise, 2rem)); }
+    :is(.work-index,.note-sheet)[open]::backdrop { opacity: 0; }
+  }
+  /* Scale from the input rather than repaint a moving clip over the map. */
+  @keyframes unfold-dock { from { opacity: .15; transform: scale(.92); } }
+  @keyframes fold-dock { to { opacity: .15; transform: scale(.92); } }
+  @keyframes lift-sheet { from { opacity: 0; transform: translateY(var(--rise)); } }
+  @keyframes lower-sheet { to { opacity: 0; transform: translateY(var(--rise)); } }
+  @media (min-width: 48rem) {
+    .atlas[data-reading] .atlas__ask {
+      transform-origin: center bottom;
+      animation: unfold-dock var(--arrive);
+    }
+    .atlas[data-reading] .atlas__ask[data-minimizing] { animation: fold-dock var(--depart) forwards; }
+  }
+  @media (max-width: 47.99rem) {
+    :is(.work-index,.note-sheet,.atlas__ask[data-ask-sheet]) { --rise: min(10dvh, 5rem); }
+    /* Define the entry in the initial CSS so loading chat styles mid-open
+       cannot restart it. Web Chat uses animationend to unlock the page. */
+    .atlas__ask[data-ask-sheet] { animation: lift-sheet var(--arrive); }
+    .atlas__ask[data-ask-sheet][data-ask-closing] { animation: lower-sheet var(--depart) forwards; }
+    .atlas__ask[data-ask-sheet]:not([data-ask-closing]) .private-note { --rise: 1.5rem; animation: lift-sheet var(--arrive); }
+  }
+  @media (max-width: 58rem) {
+    .atlas .atlas__legend .map-keys {
+      transition: opacity var(--arrive), translate var(--arrive);
+    }
+    .atlas .key-toggle[aria-expanded="false"] + .map-keys {
+      opacity: 0;
+      translate: 0 1rem;
+      pointer-events: none;
+      interactivity: inert;
+      transition: opacity var(--depart), translate var(--depart), display var(--exit-time) allow-discrete;
+    }
+    @starting-style {
+      .atlas .key-toggle[aria-expanded="true"] + .map-keys { opacity: 0; translate: 0 1rem; }
+    }
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .text-logo::before, .atlas .atlas__mark, .atlas .atlas__glyph, .atlas .atlas__composer { transition: none; }
+  .atlas .atlas__legend .atlas-motion { display: none; }
+  .atlas__legend [data-theme-toggle] { margin-left: auto; }
+  #mobile-menu, .text-logo::before, .atlas .atlas__mark, .atlas .atlas__glyph,
+  .atlas .atlas__composer, .atlas .atlas__ask .prompt-row { transition: none; }
 }

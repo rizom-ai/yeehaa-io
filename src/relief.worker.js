@@ -1,20 +1,21 @@
-// A long exposure of the archive. Each mark is a light source; fine streams of
-// particles run between neighbours. Work off the UI thread and transfer once.
-self.onmessage = ({ data: { points, width, height } }) => {
+// Keep sharply focused fibres separate from the haze and longer currents.
+// Both come from the original exposure, with no extra particles or lights.
+self.onmessage = ({ data: { points, width, height, depth } }) => {
   let seed = 43;
   function random() {
     seed = Math.imul(seed, 1664525) + 1013904223 >>> 0;
     return seed / 4294967296;
   }
   const scatter = () => (random() + random() + random() - 1.5) * 2;
-  const light = new Float32Array(width * height);
+  const haze = new Float32Array(width * height);
+  const fibres = depth ? new Float32Array(width * height) : haze;
   const unit = Math.sqrt(width * height) / 1100;
   const stars = points.map(([x, y]) => ({
     x: (x + 20) * width / 140,
     y: (y + 20) * height / 140,
   }));
 
-  function expose(x, y, strength) {
+  function expose(x, y, strength, light = haze) {
     const i = Math.floor(x), j = Math.floor(y);
     if (i < 0 || i >= width - 1 || j < 0 || j >= height - 1) return;
     const dx = x - i, dy = y - j, k = j * width + i;
@@ -41,6 +42,7 @@ self.onmessage = ({ data: { points, width, height } }) => {
       const turn = twist + scatter() * spread * .8;
       const blur = .12 + 38 * unit * random() ** 4;
       const brightness = (.022 + random() ** 5 * .31) * intensity;
+      const plane = blur < 1.6 * unit ? fibres : haze;
       const step = (.4 + random() * 1.9) / length;
       for (let t = 0; t < 1; t += step) {
         const envelope = t * (1 - t) * 4;
@@ -48,7 +50,7 @@ self.onmessage = ({ data: { points, width, height } }) => {
         const fuzz = blur * (.2 + envelope);
         const x = a.x + dx * t + nx * offset + scatter() * fuzz;
         const y = a.y + dy * t + ny * offset + scatter() * fuzz;
-        expose(x, y, brightness * (.09 + .91 * envelope));
+        expose(x, y, brightness * (.09 + .91 * envelope), plane);
       }
     }
   }
@@ -104,13 +106,15 @@ self.onmessage = ({ data: { points, width, height } }) => {
   }
 
   const image = new ImageData(width, height);
-  for (let i = 0; i < light.length; i++) {
-    const exposure = light[i];
-    image.data[4 * i] = 245;
-    image.data[4 * i + 1] = 240;
+  const tone = light => 255 * light / (light + .58);
+  for (let i = 0; i < haze.length; i++) {
+    // Pack both focal planes into a single lookup texture. Alpha retains the
+    // original combined image for the flat renderer and context loss.
+    image.data[4 * i] = depth ? tone(fibres[i]) : 245;
+    image.data[4 * i + 1] = depth ? tone(haze[i]) : 240;
     image.data[4 * i + 2] = 229;
-    image.data[4 * i + 3] = 255 * exposure / (exposure + .58);
+    image.data[4 * i + 3] = tone(haze[i] + (depth ? fibres[i] : 0));
   }
-  self.postMessage(image, [image.data.buffer]);
+  self.postMessage(depth ? { image } : image, [image.data.buffer]);
   self.close();
 };
