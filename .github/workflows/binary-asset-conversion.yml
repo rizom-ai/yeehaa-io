@@ -35,6 +35,7 @@ permissions:
 
 jobs:
   convert:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     concurrency:
@@ -52,6 +53,9 @@ jobs:
         uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.4.0
+
+      - name: Install verified deployment tools
+        run: bun install --frozen-lockfile --ignore-scripts
 
       - name: Check inputs
         run: |
@@ -72,16 +76,17 @@ jobs:
       - name: Write Kamal SSH key
         run: bun deploy/scripts/write-ssh-key.ts /tmp/varlock-env.json
 
-      - name: Resolve server
+      - name: Verify enrolled server
         id: provision
         env:
-          LOOKUP_ONLY: "1"
-        run: bun deploy/scripts/provision-server.ts
-
-      - name: Verify SSH host identity
-        env:
-          SERVER_IP: ${{ steps.provision.outputs.server_ip }}
-        run: deploy/scripts/trust-ssh-host.sh "$SERVER_IP"
+          HCLOUD_PROJECT: ${{ vars.HCLOUD_PROJECT }}
+          DEPLOY_HOST_ENROLLMENT: ${{ secrets.DEPLOY_HOST_ENROLLMENT }}
+          KAMAL_DEPLOY_FILE: config/deploy.yml
+        run: |
+          test -n "$DEPLOY_HOST_ENROLLMENT"
+          test -s deploy/ssh-host-key.sha256
+          SSH_USER="$(ruby -e 'require "yaml"; config = YAML.load_file("config/deploy.yml") || {}; puts(config.dig("ssh", "user") || "root")')" \
+            bun deploy/scripts/verify-host.ts
 
       - name: Convert binary assets
         env:

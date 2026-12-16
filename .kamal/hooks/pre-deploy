@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+BRAIN_FILE="brain.yaml"
 SSH_USER="$(ruby -e 'require "yaml"; config = YAML.load_file("config/deploy.yml") || {}; puts(config.dig("ssh", "user") || "root")')"
 IFS=',' read -ra HOSTS <<< "$KAMAL_HOSTS"
 for host in "${HOSTS[@]}"; do
-  scp -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null brain.yaml "${SSH_USER}@${host}:/opt/brain.yaml"
+  scp -F "${BRAIN_SSH_CONFIG:?Verify the deployment host first}" "$BRAIN_FILE" "${SSH_USER}@${host}:/opt/brain.yaml"
 done

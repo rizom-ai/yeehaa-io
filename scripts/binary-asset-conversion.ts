@@ -112,10 +112,12 @@ async function main(): Promise<number> {
   const serverIp = process.env["SERVER_IP"] ?? "";
   if (!/^[0-9A-Fa-f.:]+$/.test(serverIp)) throw new Error("SERVER_IP is missing or invalid");
   const sshUser = process.env["SSH_USER"] ?? "root";
+  const sshConfig = process.env["BRAIN_SSH_CONFIG"];
+  if (!sshConfig) throw new Error("Verify the deployment host before conversion");
   const script = await Bun.file(new URL("./binary-asset-conversion-remote.sh", import.meta.url)).text();
 
   const child = Bun.spawn(
-    ["ssh", `${sshUser}@${serverIp}`, `bash -s -- ${inputs.mode} ${inputs.handle}`],
+    ["ssh", "-F", sshConfig, `${sshUser}@${serverIp}`, `bash -s -- ${inputs.mode} ${inputs.handle}`],
     { stdin: new Blob([script]), stdout: "pipe", stderr: "inherit" },
   );
   const stdout = await new Response(child.stdout).text();

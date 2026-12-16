@@ -6,18 +6,17 @@ on:
     branches: ["main"]
     types: [completed]
   workflow_dispatch:
-    inputs:
-      skip_predeploy_backup:
-        description: Skip the predeploy backup, operator-confirmed, when the running runtime cannot go idle; its last verified backup stands
-        required: false
-        type: boolean
-        default: false
+
+permissions:
+  contents: read
 
 jobs:
   deploy:
-    if: |
-      github.event_name == 'workflow_dispatch' ||
-      github.event.workflow_run.conclusion == 'success'
+    if: >
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_sha == github.sha))
     runs-on: ubuntu-latest
     concurrency:
       # The binary asset conversion shares this group, so the two never race.
@@ -30,6 +29,9 @@ jobs:
 
       - name: Set up Bun
         uses: oven-sh/setup-bun@v2
+
+      - name: Install verified deployment tools
+        run: bun install --frozen-lockfile --ignore-scripts
 
       - name: Extract config from brain.yaml
         run: ./scripts/extract-brain-config.rb
@@ -99,9 +101,36 @@ jobs:
           writeFileSync('.kamal/secrets', lines.join('\n') + '\n');
           NODE
 
-      - name: Provision server
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+
+      - name: Install Kamal
+        run: |
+          export BUNDLE_GEMFILE="$RUNNER_TEMP/Gemfile"
+          echo "BUNDLE_GEMFILE=$BUNDLE_GEMFILE" >> "$GITHUB_ENV"
+          cat > "$BUNDLE_GEMFILE" <<'GEMS'
+          source "https://rubygems.org"
+          gem "kamal", "2.12.0"
+          gem "net-ssh", "7.3.10"
+          gem "sshkit", "1.25.1"
+          GEMS
+          bundle install
+
+      - name: Validate SSH key
+        run: ssh-keygen -y -f ~/.ssh/id_ed25519 >/dev/null
+
+      - name: Verify enrolled server
         id: provision
-        run: bun deploy/scripts/provision-server.ts
+        env:
+          HCLOUD_PROJECT: ${{ vars.HCLOUD_PROJECT }}
+          DEPLOY_HOST_ENROLLMENT: ${{ secrets.DEPLOY_HOST_ENROLLMENT }}
+          KAMAL_DEPLOY_FILE: config/deploy.yml
+        run: |
+          test -n "$DEPLOY_HOST_ENROLLMENT"
+          test -s deploy/ssh-host-key.sha256
+          SSH_USER="$(ruby -e 'require "yaml"; config = YAML.load_file("config/deploy.yml") || {}; puts(config.dig("ssh", "user") || "root")')" \
+            bun deploy/scripts/verify-host.ts --check-kamal
 
       - name: Update Cloudflare DNS
         env:
@@ -113,37 +142,8 @@ jobs:
           fi
           BRAIN_DOMAIN="$PREVIEW_DOMAIN" bun deploy/scripts/update-dns.ts
 
-      - name: Install Kamal
-        run: |
-          gem install --user-install kamal
-          ruby -r rubygems -e 'puts Gem.user_dir + "/bin"' >> "$GITHUB_PATH"
-
-      - name: Validate SSH key
-        run: ssh-keygen -y -f ~/.ssh/id_ed25519 >/dev/null
-
-      - name: Verify SSH host identity
-        env:
-          SERVER_IP: ${{ steps.provision.outputs.server_ip }}
-        run: deploy/scripts/trust-ssh-host.sh "$SERVER_IP"
-
-      - name: Wait for SSH access
-        env:
-          SERVER_IP: ${{ steps.provision.outputs.server_ip }}
-        run: |
-          SSH_USER="$(ruby -e 'require "yaml"; config = YAML.load_file("config/deploy.yml") || {}; puts(config.dig("ssh", "user") || "root")')"
-          for attempt in $(seq 1 18); do
-            if ssh "$SSH_USER@$SERVER_IP" true >/dev/null 2>&1; then
-              exit 0
-            fi
-            echo "SSH not ready yet (attempt $attempt/18); retrying in 5s..."
-            sleep 5
-          done
-          echo "SSH never became ready for $SSH_USER@$SERVER_IP; last attempt output:" >&2
-          ssh "$SSH_USER@$SERVER_IP" true >&2 || true
-          exit 1
-
       - name: Create verified predeploy backup
-        if: ${{ !inputs.skip_predeploy_backup }}
+        id: backup
         env:
           SERVER_IP: ${{ steps.provision.outputs.server_ip }}
           TARGET_HANDLE: ${{ github.event.repository.name }}
@@ -151,26 +151,32 @@ jobs:
           SERVICE_NAME: brain
         run: bun deploy/scripts/create-predeploy-backup.ts
 
+      - name: Require a verified snapshot of the existing server
+        env:
+          APPLICABLE: ${{ steps.backup.outputs.applicable }}
+          SNAPSHOT_ID: ${{ steps.backup.outputs.snapshot_id }}
+        run: test "$APPLICABLE" = true && test -n "$SNAPSHOT_ID"
+
       - name: Deploy
         env:
           SERVER_IP: ${{ steps.provision.outputs.server_ip }}
           VERSION: ${{ github.event.workflow_run.head_sha || github.sha }}
           PREVIEW_DOMAIN: ${{ env.PREVIEW_DOMAIN }}
-        run: kamal setup --skip-push
+        run: bundle exec kamal setup --skip-push
 
       - name: Verify passkey setup delivery
         env:
           SERVER_IP: ${{ steps.provision.outputs.server_ip }}
         run: |
           for attempt in $(seq 1 24); do
-            AUTH_BODY=$(curl -sk --max-time 10 --resolve "$BRAIN_DOMAIN:443:$SERVER_IP" \
-              -X POST "https://$BRAIN_DOMAIN/webauthn/auth/options" \
-              -H "content-type: application/json" -d '{}' || true)
+            [[ "$BRAIN_DOMAIN" =~ ^[a-zA-Z0-9.-]+$ ]] || exit 1
+            AUTH_BODY=$(ssh -F "$BRAIN_SSH_CONFIG" "root@$SERVER_IP" \
+              "curl -sk --max-time 10 --resolve '$BRAIN_DOMAIN:443:127.0.0.1' -X POST 'https://$BRAIN_DOMAIN/webauthn/auth/options' -H 'content-type: application/json' -d '{}' || true")
             if echo "$AUTH_BODY" | grep -q '"challenge"'; then
               echo "Passkey setup is already complete."
               exit 0
             fi
-            if echo "$AUTH_BODY" | grep -q 'No passkey registered' && cat <<'BUN' | ssh "root@$SERVER_IP" '
+            if echo "$AUTH_BODY" | grep -q 'No passkey registered' && cat <<'BUN' | ssh -F "$BRAIN_SSH_CONFIG" "root@$SERVER_IP" '
               CONTAINER=$(docker ps --filter "label=service=brain" --filter "label=role=web" --format "{{.ID}}" | head -1)
               test -n "$CONTAINER"
               docker exec -i "$CONTAINER" bun run -
@@ -201,26 +207,34 @@ jobs:
           echo "Passkey setup is incomplete and email provider acceptance was not recorded." >&2
           exit 1
 
-      - name: Verify origin TLS
-        env:
-          SERVER_IP: ${{ steps.provision.outputs.server_ip }}
+      - name: Verify origin TLS through Cloudflare
+        # Check the public route with TLS verification on, including aliases.
         run: |
-          curl -I -k --max-time 20 --resolve "$BRAIN_DOMAIN:443:$SERVER_IP" "https://$BRAIN_DOMAIN"
+          check() {
+            code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 "$1")
+            case "$code" in
+              2??|3??|4??) return 0 ;;
+              *) echo "Origin check failed for $1 (HTTP $code)" >&2; exit 1 ;;
+            esac
+          }
+          curl -fsS -o /dev/null --max-time 20 "https://$BRAIN_DOMAIN/health/live"
+          curl -fsS -o /dev/null --max-time 20 "https://$BRAIN_DOMAIN/health/ready"
           if [ -n "${WWW_DOMAIN:-}" ]; then
-            curl -I -k --max-time 20 --resolve "$WWW_DOMAIN:443:$SERVER_IP" "https://$WWW_DOMAIN"
+            check "https://$WWW_DOMAIN/"
           fi
-          curl -I -k --max-time 20 --resolve "$PREVIEW_DOMAIN:443:$SERVER_IP" "https://$PREVIEW_DOMAIN"
+          check "https://$PREVIEW_DOMAIN/"
 
       - name: Dump remote proxy diagnostics
-        if: failure()
+        if: failure() && steps.provision.outcome == 'success'
         env:
           SERVER_IP: ${{ steps.provision.outputs.server_ip }}
         run: |
           SSH_USER="$(ruby -e 'require "yaml"; config = YAML.load_file("config/deploy.yml") || {}; puts(config.dig("ssh", "user") || "root")')"
-          ssh "$SSH_USER@$SERVER_IP" '
+          ssh -F "$BRAIN_SSH_CONFIG" "$SSH_USER@$SERVER_IP" '
             docker ps --format "table {{.Names}}	{{.Image}}	{{.Status}}"
-            echo "--- kamal-proxy logs ---"
-            docker logs kamal-proxy --tail 200 || true
-            echo "--- kamal-proxy inspect ---"
-            docker inspect kamal-proxy || true
+            docker inspect --format "{{.State.Status}}" kamal-proxy || true
           '
+
+      - name: Remove the loaded environment
+        if: always()
+        run: rm -f /tmp/varlock-env.json
