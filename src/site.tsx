@@ -1,4 +1,10 @@
 import type { SiteDefinitionOverrides } from "@rizom/site";
+import theme from "./field-guide.css" with { type: "text" };
+import guide from "./field-guide.boot.js" with { type: "text" };
+import relief from "./relief.worker.js" with { type: "text" };
+import mark from "./mark.svg" with { type: "text" };
+
+const guidePath = "/scripts/field-guide.js";
 
 /**
  * Local yeehaa site.
@@ -52,17 +58,17 @@ const site = {
   },
   // The authored opening: the atlas homepage and its contact door.
   pluginConfig: { homepageOpening: true },
-  // Plain words in the header and footer instead of spaced monospace
-  // capitals, and a slim bar on a phone, where the screen is short.
-  themeOverride: `
-.nav-link { font-family: var(--font-body); font-size: .95rem; font-weight: 400; letter-spacing: 0; text-transform: none; }
-footer .font-mono.uppercase { font-family: var(--font-body); font-size: .8rem; letter-spacing: 0; text-transform: none; }
-@media (max-width: 47.99rem) {
-  header.sticky { padding-block: .6rem; }
-  #mobile-menu-button { padding: .35rem; }
-  #mobile-menu-button svg { width: 1.25rem; height: 1.25rem; }
-}
-`,
+  themeOverride: theme,
+  headScripts: [
+    // Start the atlas at night without overriding a visitor's theme choice.
+    `<script>if (!localStorage.getItem('theme')) document.documentElement.dataset.theme = 'dark';</script>`,
+    `<script src="${guidePath}" defer></script>`,
+  ],
+  staticAssets: {
+    [guidePath]: guide,
+    "/scripts/relief.js": relief,
+    "/favicon.svg": mark,
+  },
 } satisfies SiteDefinitionOverrides & {
   pluginConfig: { homepageOpening: boolean };
 };
