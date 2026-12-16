@@ -37,8 +37,8 @@ describe("deployment runtime storage", () => {
     expect(packageConfig["packageManager"]).toBe("bun@1.4.0");
     expect(packageConfig).toMatchObject({
       dependencies: {
-        "@rizom/brain": "0.2.0-alpha.1044",
-        "@rizom/site": "0.2.0-alpha.235",
+        "@rizom/brain": "0.2.0-alpha.1055",
+        "@rizom/site": "0.2.0-alpha.261",
         react: "^19.2.7",
         "react-dom": "^19.2.7",
       },
