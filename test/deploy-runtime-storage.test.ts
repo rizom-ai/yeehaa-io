@@ -34,10 +34,10 @@ const ciWorkflowConfig = Bun.YAML.parse(ciWorkflowText) as Record<string, any>;
 
 describe("deployment runtime storage", () => {
   it("uses one reviewed Bun version for development, CI, and runtime", () => {
-    expect(packageConfig["packageManager"]).toBe("bun@1.4.0");
+    expect(packageConfig["packageManager"]).toBe("bun@1.5.0");
     expect(packageConfig).toMatchObject({
       dependencies: {
-        "@rizom/brain": "0.2.0-alpha.1096",
+        "@rizom/brain": "0.2.0-alpha.1104",
         "@rizom/site": "0.2.0-alpha.261",
         react: "^19.2.7",
         "react-dom": "^19.2.7",
@@ -51,10 +51,10 @@ describe("deployment runtime storage", () => {
       (packageConfig["dependencies"] as Record<string, string>)["preact"],
     ).toBeUndefined();
     expect(tsconfig["compilerOptions"]["jsxImportSource"]).toBe("react");
-    expect(ciWorkflowText).toContain("bun-version: 1.4.0");
-    expect(dockerfile).toContain("ARG BUN_VERSION=1.4.0");
+    expect(ciWorkflowText).toContain("bun-version: 1.5.0");
+    expect(dockerfile).toContain("ARG BUN_VERSION=1.5.0");
     expect(dockerfile).toContain(
-      "oven/bun:${BUN_VERSION}-slim@sha256:e0ee68d16ccb9927bf02aa7dd8fd4bf3369ee6d46da04faa72b05ce8bfd135f6",
+      "oven/bun:${BUN_VERSION}-slim@sha256:87bb0c95059d336a4f0eeb75385e4035a6027e7323ac0d91587c2fa83e44123d",
     );
   });
 

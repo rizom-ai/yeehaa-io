@@ -1,5 +1,5 @@
-ARG BUN_VERSION=1.4.0
-FROM oven/bun:${BUN_VERSION}-slim@sha256:e0ee68d16ccb9927bf02aa7dd8fd4bf3369ee6d46da04faa72b05ce8bfd135f6 AS runtime
+ARG BUN_VERSION=1.5.0
+FROM oven/bun:${BUN_VERSION}-slim@sha256:87bb0c95059d336a4f0eeb75385e4035a6027e7323ac0d91587c2fa83e44123d AS runtime
 
 LABEL ai.rizom.brain.watchdog="true"
 
