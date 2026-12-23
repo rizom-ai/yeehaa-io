@@ -22,8 +22,9 @@ const site = {
       label: "Essay",
       navigation: { priority: 10 },
     },
-    project: {
+    "case-study": {
       label: "Project",
+      pluralName: "projects",
       navigation: { priority: 20 },
     },
     deck: {
