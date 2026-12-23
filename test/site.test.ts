@@ -5,6 +5,14 @@ import site from "../src/site";
 describe("yeehaa site chrome", () => {
   const css = site.themeOverride;
 
+  it("keeps the public Projects navigation and paths for case studies", () => {
+    expect(site.entityDisplay["case-study"]).toMatchObject({
+      label: "Project", pluralName: "projects", navigation: { priority: 20 },
+    });
+    expect(site.entityDisplay).not.toHaveProperty("project");
+    expect(css).toContain(".atlas__mark--case-study");
+  });
+
   it("sets the header menu and footer labels in the body face, not spaced capitals", () => {
     expect(css).toMatch(/\.nav-link \{[^}]*font-family: var\(--font-body\)/);
     expect(css).toMatch(/\.nav-link \{[^}]*text-transform: none/);
@@ -64,7 +72,7 @@ it.skipIf(!chrome)("indexes the atlas links and preserves the contact invitation
       </div>
       <div data-atlas-field hidden>
         <span data-atlas-zone aria-hidden="true">memory</span>
-        <div data-atlas-mark data-atlas-key="project:z" style="left:25%;top:30%">
+        <div data-atlas-mark data-atlas-key="case-study:z" style="left:25%;top:30%">
           <a href="/projects/z"><span data-atlas-tip><b>Zine</b><span>Project, 2024</span></span></a>
         </div>
         <div data-atlas-mark data-atlas-key="post:a" class="atlas__mark--latest" style="left:60%;top:80%">

@@ -222,7 +222,7 @@ header.sticky :is(.contact-link, button):hover { color: var(--color-accent); }
 .atlas .atlas__mark[data-near] .atlas__glyph { background: var(--ember); scale: 1.4; box-shadow: 0 0 0 3px var(--color-bg), 0 0 0 4px var(--ember); }
 .atlas__mark--post, .atlas__key--post { --ink: var(--essay); }
 .atlas__mark--deck, .atlas__key--deck { --ink: var(--presentation); }
-.atlas__mark--project, .atlas__key--project { --ink: var(--project); }
+.atlas__mark--case-study, .atlas__key--case-study { --ink: var(--project); }
 .atlas .atlas__glyph, .atlas .atlas__legend i, .work-index i {
   display: inline-block;
   width: .55rem; height: .55rem;
@@ -231,7 +231,7 @@ header.sticky :is(.contact-link, button):hover { color: var(--color-accent); }
 }
 .atlas .atlas__glyph { box-shadow: 0 0 0 1.5px var(--color-bg), 0 0 14px var(--ink); transition: scale .2s, box-shadow .2s, transform .2s; }
 .atlas .atlas__mark--deck .atlas__glyph, .atlas .atlas__key--deck i, .work-index .atlas__key--deck i { border-radius: .06rem; }
-.atlas .atlas__mark--project .atlas__glyph, .atlas .atlas__key--project i, .work-index .atlas__key--project i { border-radius: 1px; }
+.atlas .atlas__mark--case-study .atlas__glyph, .atlas .atlas__key--case-study i, .work-index .atlas__key--case-study i { border-radius: 1px; }
 .atlas .atlas__mark { scroll-margin-block: 12rem; transition: opacity .25s; }
 .atlas .atlas__mark .atlas__tip {
   padding: .85rem 1rem;
@@ -247,7 +247,7 @@ header.sticky :is(.contact-link, button):hover { color: var(--color-accent); }
 .atlas .atlas__mark--latest > a::after { inset: -.24rem; border: 1px solid var(--ember); }
 .atlas .atlas__mark--latest .atlas__glyph { background: var(--ember); box-shadow: 0 0 0 2px var(--color-bg), 0 0 22px var(--ember); }
 .atlas__map:has(.atlas__key--post[aria-pressed="true"]) .atlas__mark:not(.atlas__mark--post),
-.atlas__map:has(.atlas__key--project[aria-pressed="true"]) .atlas__mark:not(.atlas__mark--project),
+.atlas__map:has(.atlas__key--case-study[aria-pressed="true"]) .atlas__mark:not(.atlas__mark--case-study),
 .atlas__map:has(.atlas__key--deck[aria-pressed="true"]) .atlas__mark:not(.atlas__mark--deck) { opacity: .18; }
 .atlas .atlas__map .atlas__mark:is(:focus-within,:hover,[data-open]) { opacity: 1; }
 
@@ -653,7 +653,7 @@ main .prose a { text-underline-offset: .18em; }
   .atlas .key-toggle i.atlas__key--deck { transform: rotate(45deg); border-radius: 1px; }
   .key-toggle[aria-expanded="true"], .key-toggle:has(+ .map-keys [aria-pressed="true"]) { color: var(--color-accent); }
   .atlas__legend:has(button.atlas__key--post[aria-pressed="true"]) .key-toggle i:not(.atlas__key--post),
-  .atlas__legend:has(button.atlas__key--project[aria-pressed="true"]) .key-toggle i:not(.atlas__key--project),
+  .atlas__legend:has(button.atlas__key--case-study[aria-pressed="true"]) .key-toggle i:not(.atlas__key--case-study),
   .atlas__legend:has(button.atlas__key--deck[aria-pressed="true"]) .key-toggle i:not(.atlas__key--deck) { opacity: .25; }
   .atlas .atlas__legend .map-keys {
     position: absolute;
