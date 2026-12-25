@@ -5,7 +5,7 @@
     "": {
       "name": "yeehaa-io",
       "dependencies": {
-        "@rizom/brain": "0.2.0-alpha.1216",
+        "@rizom/brain": "0.2.0-alpha.1220",
         "@rizom/site": "0.2.0-alpha.261",
         "react": "^19.2.7",
         "react-dom": "^19.2.7",
@@ -134,7 +134,7 @@
 
     "@resvg/resvg-wasm": ["@resvg/resvg-wasm@2.6.2", "", {}, "sha512-FqALmHI8D4o6lk/LRWDnhw95z5eO+eAa6ORjVg09YRR7BkcM6oPHU9uyC0gtQG5vpFLvgpeU4+zEAz2H8APHNw=="],
 
-    "@rizom/brain": ["@rizom/brain@0.2.0-alpha.1216", "", { "dependencies": { "@clack/prompts": "^1.5.1", "@matrix-org/matrix-sdk-crypto-wasm": "18.9.2", "@modelcontextprotocol/client": "^2.3.1", "@modelcontextprotocol/server": "^2.3.1", "@neplex/vectorizer": "^0.1.0", "@resvg/resvg-wasm": "^2.6.2", "@tailwindcss/postcss": "^4.3.1", "@tailwindcss/typography": "^0.5.20", "@types/react": "^19.2.17", "postcss": "^8.5.29", "react": "^19.2.7", "react-dom": "^19.2.7", "tailwindcss": "^4.3.1", "yaml": "^2.9.0", "zod": "^4.2.0" }, "optionalDependencies": { "@bitwarden/sdk-napi": "^1.0.0", "@libsql/client": "^0.17.4", "@tailwindcss/oxide": "^4.1.4", "lightningcss": "^1.29.2", "react-devtools-core": "^7.0.1" }, "bin": { "brain": "dist/brain.js" } }, "sha512-y90toVDvPKYVDPWG+0qzLqgPBIVyniQnmzq8UDbWNhScHscHCfkaxV5ZoyIlN0aYvF+tLRAVXB4avTFCAlU+yQ=="],
+    "@rizom/brain": ["@rizom/brain@0.2.0-alpha.1220", "", { "dependencies": { "@clack/prompts": "^1.5.1", "@matrix-org/matrix-sdk-crypto-wasm": "18.9.2", "@modelcontextprotocol/client": "^2.3.1", "@modelcontextprotocol/server": "^2.3.1", "@neplex/vectorizer": "^0.1.0", "@resvg/resvg-wasm": "^2.6.2", "@tailwindcss/postcss": "^4.3.1", "@tailwindcss/typography": "^0.5.20", "@types/react": "^19.2.17", "postcss": "^8.5.29", "react": "^19.2.7", "react-dom": "^19.2.7", "tailwindcss": "^4.3.1", "yaml": "^2.9.0", "zod": "^4.2.0" }, "optionalDependencies": { "@bitwarden/sdk-napi": "^1.0.0", "@libsql/client": "^0.17.4", "@tailwindcss/oxide": "^4.1.4", "lightningcss": "^1.29.2", "react-devtools-core": "^7.0.1" }, "bin": { "brain": "dist/brain.js" } }, "sha512-5KAkx553zINsw5hYCq7rJiEkoKFjJSrX0k/cGC1v7oFYEvHLJYrFZRHUW1oUHeYwqI+02UKwd5OdUKclYKmUUA=="],
 
     "@rizom/ops": ["@rizom/ops@0.2.0-alpha.1056", "", { "dependencies": { "@libsql/client": "^0.17.4", "age-encryption": "^0.3.0", "yaml": "^2.9.0" }, "bin": { "brains-ops": "dist/brains-ops.js" } }, "sha512-4l1yPkhJwaPgSOpqeVcAeuBkXaMjHvUUh2eaC+eX72tXUtE0NLaoXlmsK8M/ogUY9xirL2E3aPyQn479h7Z1YQ=="],
 
